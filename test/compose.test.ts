@@ -3,7 +3,7 @@ import jpeg from 'jpeg-js';
 import { PDFDocument } from 'pdf-lib';
 import { composeSheets, type RenderedPage } from '../src/compose';
 
-const img = jpeg.encode({ data: Buffer.alloc(4 * 4 * 4, 200), width: 4, height: 4 }, 80).data;
+const img = jpeg.encode({ data: new Uint8Array(4 * 4 * 4).fill(200), width: 4, height: 4 }, 80).data;
 const page = (w = 595.28, h = 841.89): RenderedPage => ({ jpeg: new Uint8Array(img), widthPt: w, heightPt: h });
 
 describe('composeSheets', () => {
