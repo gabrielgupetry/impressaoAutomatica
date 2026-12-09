@@ -6,7 +6,26 @@
     <title>Impressão das primeiras páginas</title>
   </head>
   <body>
-    <div id="app"></div>
+    <main class="app">
+      <h1>Impressão das primeiras páginas</h1>
+      <p class="sub">As 4 primeiras páginas de cada PDF, 2 por folha.</p>
+
+      <label class="drop" id="drop" tabindex="0">
+        <input type="file" id="picker" multiple accept="application/pdf,.pdf" hidden />
+        <strong>Arraste os PDFs aqui</strong>
+        <span>ou clique para escolher</span>
+      </label>
+
+      <ol class="files" id="files"></ol>
+
+      <footer class="actions">
+        <span class="total" id="total"></span>
+        <div class="print">
+          <button type="button" id="print" disabled>Imprimir</button>
+          <small>No diálogo, confira: <b>só frente</b> e <b>tamanho real</b></small>
+        </div>
+      </footer>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
