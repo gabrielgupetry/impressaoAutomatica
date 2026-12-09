@@ -73,3 +73,32 @@ h1 { margin: 0; font-size: 1.4rem; }
   cursor: pointer;
 }
 #print:disabled { background: #a9b4c0; cursor: not-allowed; }
+.status {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  color: var(--danger);
+  background: #fbeceb;
+  border-radius: 8px;
+}
+.status[hidden] { display: none; }
+
+/* Impressão: só as folhas montadas em #print-area aparecem. */
+#print-area { display: none; }
+@page { size: A4 landscape; margin: 0; }
+@media print {
+  :root, body { background: #fff; }
+  body > :not(#print-area) { display: none !important; }
+  #print-area { display: block; }
+  #print-area .sheet {
+    position: relative;
+    width: 297mm;
+    height: 210mm;
+    overflow: hidden;
+    break-after: page;
+  }
+  #print-area .sheet:last-child { break-after: auto; }
+  #print-area img { position: absolute; display: block; }
+}

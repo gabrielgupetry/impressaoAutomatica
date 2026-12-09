@@ -1,32 +1,52 @@
-let current: { iframe: HTMLIFrameElement; url: string } | null = null;
+import { SHEET_HEIGHT, SHEET_WIDTH, planSheets } from './layout';
+import type { RenderedPage } from './pdfSource';
 
-/** Abre o diálogo de impressão do navegador para o PDF, via iframe fora da tela. */
-export function printPdf(pdf: Uint8Array): void {
-  if (current) {
-    current.iframe.remove();
-    URL.revokeObjectURL(current.url);
-    current = null;
+const pct = (value: number, total: number) => `${(value / total) * 100}%`;
+
+let cleanup: (() => void) | null = null;
+
+/**
+ * Imprime a própria página: monta as folhas A4 deitadas como imagens num bloco
+ * que só aparece na impressão (ver styles.css) e abre o diálogo do navegador.
+ * Imprimir um PDF num iframe não funciona em file:// (o navegador bloqueia o acesso).
+ * Só termina quando window.print() volta, isto é, depois que o diálogo fecha.
+ */
+export async function printSheets(files: RenderedPage[][]): Promise<void> {
+  cleanup?.();
+  const urls: string[] = [];
+  const area = document.createElement('div');
+  area.id = 'print-area';
+  const images: HTMLImageElement[] = [];
+  for (const placed of planSheets(files)) {
+    const sheet = document.createElement('div');
+    sheet.className = 'sheet';
+    for (const { page, rect } of placed) {
+      const url = URL.createObjectURL(new Blob([page.jpeg as BlobPart], { type: 'image/jpeg' }));
+      urls.push(url);
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = '';
+      img.style.left = pct(rect.x, SHEET_WIDTH);
+      img.style.top = pct(SHEET_HEIGHT - rect.y - rect.height, SHEET_HEIGHT); // PDF conta de baixo para cima
+      img.style.width = pct(rect.width, SHEET_WIDTH);
+      img.style.height = pct(rect.height, SHEET_HEIGHT);
+      sheet.append(img);
+      images.push(img);
+    }
+    area.append(sheet);
   }
-  const url = URL.createObjectURL(new Blob([pdf as BlobPart], { type: 'application/pdf' }));
-  const iframe = document.createElement('iframe');
-  // Não usar display:none: o Chrome não imprime iframes ocultos assim.
-  iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;';
-  iframe.title = 'impressão';
-  iframe.onload = () => {
-    setTimeout(() => {
-      try {
-        iframe.contentWindow!.focus();
-        iframe.contentWindow!.print();
-      } catch {
-        window.open(url, '_blank');
-      }
-    }, 100);
+  document.body.append(area);
+
+  const remove = () => {
+    window.removeEventListener('afterprint', remove);
+    area.remove();
+    urls.forEach((u) => URL.revokeObjectURL(u));
+    if (cleanup === remove) cleanup = null;
   };
-  iframe.src = url;
-  document.body.appendChild(iframe);
-  current = { iframe, url };
-  setTimeout(() => {
-    if (current?.url === url) return; // ainda em uso; será revogado na próxima impressão
-    URL.revokeObjectURL(url);
-  }, 60_000);
+  cleanup = remove;
+  window.addEventListener('afterprint', remove);
+
+  // Garante que todas as imagens estão prontas antes de abrir o diálogo.
+  await Promise.all(images.map((img) => (img.decode ? img.decode().catch(() => {}) : undefined)));
+  window.print();
 }

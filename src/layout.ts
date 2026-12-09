@@ -36,3 +36,24 @@ export function fitInto(box: Rect, width: number, height: number): Rect {
   const h = height * scale;
   return { x: box.x + (box.width - w) / 2, y: box.y + (box.height - h) / 2, width: w, height: h };
 }
+
+export interface PlacedPage<T> {
+  page: T;
+  rect: Rect;
+}
+
+/** Distribui as páginas em folhas: 2 por folha, cada arquivo começando numa folha nova. */
+export function planSheets<T extends { widthPt: number; heightPt: number }>(files: T[][]): PlacedPage<T>[][] {
+  const sheets: PlacedPage<T>[][] = [];
+  for (const pages of files) {
+    for (let i = 0; i < pages.length; i += 2) {
+      sheets.push(
+        pages.slice(i, i + 2).map((page, slot) => ({
+          page,
+          rect: fitInto(slotRect(slot as 0 | 1), page.widthPt, page.heightPt),
+        })),
+      );
+    }
+  }
+  return sheets;
+}

@@ -4,8 +4,14 @@ import * as pdfjs from 'pdfjs-dist';
 import 'pdfjs-dist/build/pdf.worker.mjs';
 // Decodificador de imagens JPEG2000 (comuns em documentos digitalizados), embutido como data URL.
 import openjpegDataUrl from 'pdfjs-dist/wasm/openjpeg.wasm?inline';
-import type { RenderedPage } from './compose';
 import { PAGES_PER_FILE, fitInto, slotRect } from './layout';
+
+export interface RenderedPage {
+  jpeg: Uint8Array;
+  /** Tamanho da página como ela aparece (rotação já aplicada), em pontos. */
+  widthPt: number;
+  heightPt: number;
+}
 
 /** Erro cuja message é o texto mostrado para a pessoa. */
 export class PdfProblem extends Error {}

@@ -82,7 +82,7 @@ Os arquivos são **propostas e apólices de seguro**, geradas pelos sistemas das
 
 - Cada uma das 4 primeiras páginas é **renderizada como imagem** em alta resolução, de 200 a 300 dpi na escala final, com pdf.js. Assim saem assinaturas, carimbos, formulários e anotações, e arquivos com restrição de cópia ou edição também funcionam.
 - Foi descartado copiar as páginas como vetor (pdf-lib `embedPage`), porque esse caminho perde formulários e anotações e falha em arquivos criptografados.
-- As imagens são montadas num PDF final de folhas A4 paisagem (por exemplo com pdf-lib), e esse PDF é impresso pelo leitor embutido do navegador. Na empresa, os PDFs **abrem dentro do navegador**, então esse leitor está disponível.
+- As imagens são posicionadas em folhas A4 paisagem montadas na **própria página** (CSS `@page { size: A4 landscape; margin: 0 }`), que é impressa com `window.print()`. *Revisado na implementação:* a ideia inicial era gerar um PDF com pdf-lib e imprimi-lo num iframe pelo leitor do navegador, mas, numa página aberta por `file://`, o navegador bloqueia o `print()` do iframe (origem nula, tratada como outro site). Imprimir a própria página não depende do leitor de PDF.
 - Custo aceito: a geração leva alguns segundos a mais em lotes grandes e o PDF final fica maior. A nitidez continua adequada para leitura.
 
 ### Montagem das folhas
@@ -113,7 +113,7 @@ Os arquivos são **propostas e apólices de seguro**, geradas pelos sistemas das
 | Interface | HTML + CSS + TypeScript puro, sem framework | A tela é pequena: uma área de soltar arquivos, uma lista e um botão. Um framework só aumentaria o arquivo final. |
 | Build | Vite + `vite-plugin-singlefile` | Gera **um único `.html`** com todo o JS, CSS e as bibliotecas embutidos, que funciona offline por `file://`. |
 | Renderização das páginas | `pdfjs-dist` (pdf.js, da Mozilla) | É o mesmo motor de leitura de PDF do Firefox. Renderiza assinaturas, carimbos, formulários e arquivos protegidos. O worker vai embutido (`?worker&inline`) ou o pdf.js roda sem worker. |
-| Montagem do PDF final | `pdf-lib` | Cria as folhas A4 paisagem e posiciona as imagens. |
+| Montagem das folhas | HTML + CSS de impressão | As folhas A4 paisagem são montadas na própria página e impressas com `window.print()`. O pdf-lib fica só para gerar os PDFs de teste. |
 | Testes | Vitest, para a lógica: cálculo de folhas, encaixe e margens, tratamento de erros | Rápido e integrado ao Vite. |
 | Ambiente de desenvolvimento | Node 20 e npm | Já instalados na máquina. |
 

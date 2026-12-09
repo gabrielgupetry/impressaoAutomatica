@@ -41,3 +41,21 @@ describe('fitInto', () => {
     expect(r.y + r.height).toBeLessThanOrEqual(box.y + box.height + 0.01);
   });
 });
+
+import { planSheets } from '../src/layout';
+
+describe('planSheets', () => {
+  const p = (w = 595.28, h = 841.89) => ({ widthPt: w, heightPt: h });
+  it('4 + 3 + 1 páginas → 2 + 2 + 1 folhas, cada arquivo em folha nova', () => {
+    const sheets = planSheets([[p(), p(), p(), p()], [p(), p(), p()], [p()]]);
+    expect(sheets.map((s) => s.length)).toEqual([2, 2, 2, 1, 1]);
+  });
+  it('par na esquerda, ímpar na direita, encaixado na área', () => {
+    const a = p(), b = p(841.89, 595.28);
+    const [[left, right]] = planSheets([[a, b]]);
+    expect(left.page).toBe(a);
+    expect(left.rect).toEqual(fitInto(slotRect(0), a.widthPt, a.heightPt));
+    expect(right.page).toBe(b);
+    expect(right.rect).toEqual(fitInto(slotRect(1), b.widthPt, b.heightPt));
+  });
+});
