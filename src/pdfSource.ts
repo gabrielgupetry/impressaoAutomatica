@@ -2,6 +2,8 @@ import * as pdfjs from 'pdfjs-dist';
 // Carrega o worker no próprio bundle: define globalThis.pdfjsWorker e o pdf.js usa o
 // "fake worker" na thread principal (worker por URL não funciona em file://).
 import 'pdfjs-dist/build/pdf.worker.mjs';
+// Decodificador de imagens JPEG2000 (comuns em documentos digitalizados), embutido como data URL.
+import openjpegDataUrl from 'pdfjs-dist/wasm/openjpeg.wasm?inline';
 import type { RenderedPage } from './compose';
 import { PAGES_PER_FILE, fitInto, slotRect } from './layout';
 
@@ -15,13 +17,27 @@ export function classifyLoadError(err: unknown): string {
   return 'Não foi possível ler o arquivo';
 }
 
+function dataUrlToBytes(url: string): Uint8Array {
+  const binary = atob(url.slice(url.indexOf(',') + 1));
+  return Uint8Array.from(binary, (c) => c.charCodeAt(0));
+}
+
+/** Entrega ao pdf.js os .wasm embutidos no próprio HTML (nada é buscado por URL, que falha em file://). */
+class InlineWasmFactory {
+  constructor(_options: { baseUrl: string | null }) {}
+  async fetch({ filename }: { filename: string }): Promise<Uint8Array> {
+    if (filename === 'openjpeg.wasm') return dataUrlToBytes(openjpegDataUrl);
+    throw new Error(`wasm não embutido: ${filename}`);
+  }
+}
+
 type PdfDoc = Awaited<ReturnType<typeof pdfjs.getDocument>['promise']>;
 
 /** Lê o arquivo do zero a cada chamada: o pdf.js transfere (esvazia) o buffer recebido. */
 async function openPdf(file: Blob): Promise<PdfDoc> {
   try {
     const data = new Uint8Array(await file.arrayBuffer());
-    return await pdfjs.getDocument({ data }).promise;
+    return await pdfjs.getDocument({ data, WasmFactory: InlineWasmFactory, useWorkerFetch: false }).promise;
   } catch (err) {
     throw new PdfProblem(classifyLoadError(err));
   }

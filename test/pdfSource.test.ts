@@ -1,8 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('pdfjs-dist/build/pdf.worker.mjs', () => ({}));
+const calls: Record<string, unknown>[] = [];
 vi.mock('pdfjs-dist', () => ({
-  getDocument: ({ data }: { data: Uint8Array }) => {
+  getDocument: (params: { data: Uint8Array }) => {
+    calls.push(params);
+    const { data } = params;
     if (data.byteLength === 0) throw new Error('buffer reaproveitado');
     const head = new TextDecoder().decode(data.slice(0, 4));
     structuredClone(data, { transfer: [data.buffer] }); // simula o pdf.js consumindo o buffer
@@ -38,5 +41,17 @@ describe('inspectPdf', () => {
   it('lança PdfProblem com a mensagem certa', async () => {
     await expect(inspectPdf(new Blob(['SENHA']))).rejects.toThrow(new PdfProblem('Protegido por senha'));
     await expect(inspectPdf(new Blob(['lixo']))).rejects.toThrow('Arquivo corrompido ou inválido');
+  });
+});
+
+describe('decodificador JPEG2000 embutido', () => {
+  it('entrega o openjpeg.wasm ao pdf.js sem buscar nada pela rede', async () => {
+    calls.length = 0;
+    await inspectPdf(new Blob(['%PDF-1.7 ...']));
+    const params = calls[0] as { useWorkerFetch?: boolean; WasmFactory?: new (o: object) => { fetch(a: { filename: string }): Promise<Uint8Array> } };
+    expect(params.useWorkerFetch).toBe(false);
+    const factory = new params.WasmFactory!({ baseUrl: null });
+    const wasm = await factory.fetch({ filename: 'openjpeg.wasm' });
+    expect(Array.from(wasm.slice(0, 4))).toEqual([0x00, 0x61, 0x73, 0x6d]); // "\0asm"
   });
 });
