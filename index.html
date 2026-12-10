@@ -3,15 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Impressão das primeiras páginas</title>
+    <title>Impressão automática de PDF</title>
   </head>
   <body>
     <main class="app">
-      <h1>Impressão das primeiras páginas</h1>
-      <p class="sub">As 4 primeiras páginas de cada PDF, 2 por folha.</p>
+      <header class="head">
+        <svg class="mark" width="64" height="46" viewBox="0 0 64 46" aria-hidden="true">
+          <rect class="sheet" x="1" y="1" width="62" height="44" rx="3" />
+          <rect class="pg" x="8" y="7" width="22" height="32" rx="1.5" />
+          <rect class="pg" x="34" y="7" width="22" height="32" rx="1.5" />
+          <path class="ln" d="M12 14h14M12 19h14M12 24h10M38 14h14M38 19h14M38 24h10" />
+        </svg>
+        <h1>Impressão automática de PDF</h1>
+        <p class="sub">As 4 primeiras páginas de cada PDF, 2 por folha.</p>
+      </header>
 
       <label class="drop" id="drop" tabindex="0">
         <input type="file" id="picker" multiple accept="application/pdf,.pdf" hidden />
+        <svg class="drop-icon" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" />
+        </svg>
         <strong>Arraste os PDFs aqui</strong>
         <span>ou clique para escolher</span>
       </label>

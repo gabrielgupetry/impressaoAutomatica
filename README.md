@@ -1,4 +1,4 @@
-# Impressão das primeiras páginas
+# Impressão automática de PDF
 
 Página que imprime, de uma vez só, as **4 primeiras páginas** de vários PDFs, **2 páginas por folha** A4 deitada. Feita para as propostas e apólices do escritório.
 

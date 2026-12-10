@@ -1,89 +1,161 @@
 :root {
-  --ink: #1d232a;
-  --muted: #66707a;
-  --line: #dde2e7;
-  --accent: #1f5fbf;
+  --desk: #e6eaf0;
+  --paper: #ffffff;
+  --ink: #18212e;
+  --muted: #5f6b7a;
+  --line: #dbe1e8;
+  --accent: #1f3f99;
+  --accent-soft: #edf1fb;
   --danger: #b3261e;
-  font-family: "Segoe UI", system-ui, sans-serif;
+  --danger-soft: #fbeceb;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
   color: var(--ink);
-  background: #f4f6f8;
+  background: var(--desk);
 }
 * { box-sizing: border-box; }
-body { margin: 0; }
+body { margin: 0; min-height: 100vh; }
+
 .app {
-  max-width: 640px;
-  margin: 48px auto;
-  padding: 32px;
-  background: #fff;
+  max-width: 680px;
+  margin: 56px auto;
+  padding: 40px 40px 32px;
+  background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgb(24 33 46 / 6%), 0 18px 40px -24px rgb(24 33 46 / 28%);
 }
-h1 { margin: 0; font-size: 1.4rem; }
-.sub { margin: 4px 0 24px; color: var(--muted); }
+
+/* Cabeçalho centralizado: a marca mostra uma folha deitada com 2 páginas. */
+.head { text-align: center; margin-bottom: 28px; }
+.mark { display: block; width: 64px; height: 46px; margin: 0 auto 18px; }
+.mark .sheet { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+.mark .pg { fill: var(--paper); stroke: var(--accent); stroke-width: 1.5; }
+.mark .ln { stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; opacity: .45; }
+h1 {
+  margin: 0;
+  font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+.sub { margin: 8px 0 0; color: var(--muted); }
+
+/* Área de soltar */
 .drop {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 36px 16px;
-  border: 2px dashed var(--line);
-  border-radius: 10px;
+  gap: 2px;
+  padding: 32px 16px;
+  border: 2px dashed #c3ccd8;
+  border-radius: 12px;
+  background: #f8fafc;
   cursor: pointer;
   text-align: center;
-  transition: border-color .15s, background .15s;
+  transition: border-color .15s, background-color .15s;
 }
-.drop span { color: var(--muted); }
-.drop:hover, .drop:focus-visible, .drop.over { border-color: var(--accent); background: #f0f5fd; outline: none; }
+.drop-icon {
+  width: 28px;
+  height: 28px;
+  margin-bottom: 8px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.drop strong { font-weight: 600; }
+.drop span { color: var(--muted); font-size: .95rem; }
+.drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+.drop:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* Lista de arquivos, na ordem de impressão */
 .files { list-style: none; margin: 20px 0 0; padding: 0; }
+.files:empty { display: none; }
 .files li {
   display: grid;
-  grid-template-columns: 2em 1fr auto 2em;
+  grid-template-columns: 2.25em 1fr auto 2.25em;
   align-items: center;
-  gap: 8px;
-  padding: 8px 4px;
+  gap: 10px;
+  padding: 9px 4px;
   border-bottom: 1px solid var(--line);
 }
-.files .n { color: var(--muted); }
+.files li:last-child { border-bottom: 0; }
+.files .n { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
 .files .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.files .info { color: var(--muted); font-size: .9rem; }
-.files .erro .info { color: var(--danger); font-weight: 600; }
-.files .erro .name { color: var(--danger); }
+.files .info { color: var(--muted); font-size: .875rem; font-variant-numeric: tabular-nums; }
+.files .erro { background: var(--danger-soft); border-radius: 8px; border-bottom-color: transparent; }
+.files .erro .name, .files .erro .info { color: var(--danger); }
+.files .erro .info { font-weight: 600; }
 .files button {
-  border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 1rem; border-radius: 4px;
+  width: 2em;
+  height: 2em;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: .95rem;
+  border-radius: 6px;
 }
-.files button:hover { color: var(--danger); background: #fbeceb; }
+.files button:hover:not(:disabled) { color: var(--danger); background: var(--danger-soft); }
+.files button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.files button:disabled { opacity: .35; cursor: default; }
+
+/* Rodapé: total e botão */
 .actions {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px 16px;
   margin-top: 24px;
-  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
 }
-.total { font-weight: 600; padding-top: 10px; }
-.print { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-.print small { color: var(--muted); }
+.total { padding-top: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.total:empty::before { content: "Nenhum arquivo ainda"; color: var(--muted); font-weight: 400; }
+.print { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin-left: auto; }
+.print small { color: var(--muted); font-size: .8rem; }
+.print small b { color: var(--ink); font-weight: 600; }
 #print {
-  padding: 10px 28px;
+  min-width: 148px;
+  padding: 11px 28px;
   font: inherit;
   font-weight: 600;
   color: #fff;
   background: var(--accent);
   border: 0;
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
+  transition: background-color .15s, transform .1s;
 }
-#print:disabled { background: #a9b4c0; cursor: not-allowed; }
+#print:hover:not(:disabled) { background: #183380; }
+#print:active:not(:disabled) { transform: translateY(1px); }
+#print:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+#print:disabled { background: #b4bdc9; cursor: not-allowed; }
+
 .status {
   display: flex;
   flex-direction: column;
   gap: 4px;
   margin: 16px 0 0;
-  padding: 10px 12px;
+  padding: 10px 14px;
   color: var(--danger);
-  background: #fbeceb;
-  border-radius: 8px;
+  background: var(--danger-soft);
+  border-radius: 10px;
 }
 .status[hidden] { display: none; }
+
+@media (max-width: 720px) {
+  .app { margin: 0; min-height: 100vh; padding: 28px 20px; border: 0; border-radius: 0; box-shadow: none; }
+  h1 { font-size: 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
 
 /* Impressão: só as folhas montadas em #print-area aparecem. */
 #print-area { display: none; }
